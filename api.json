@@ -1,0 +1,24 @@
+{
+ "player": [
+    {
+        "id": "1",
+        "nome": "John Exemplo",
+        "pontuacao": 1,
+        "modo": "Ilimitado"
+    }
+ ],
+ "configuracaoImagens": [
+    {
+      "id": "1",
+      "titulo": "kugo",
+      "imagemUrl": "assets/images/kugo.jpg",
+      "habilitada": true
+    },
+    {
+      "id": "2",
+      "titulo": "theman",
+      "imagemUrl": "assets/images/theman.jpeg",
+      "habilitada": false
+    }
+  ]   
+}
