@@ -1,24 +1,102 @@
 {
- "player": [
-    {
-        "id": "1",
-        "nome": "John Exemplo",
-        "pontuacao": 1,
-        "modo": "Ilimitado"
-    }
- ],
- "configuracaoImagens": [
+  "configuracaoJogo": {
+    "id": "1",
+    "tempoMaximoSegundos": 2,
+    "modoJogo": "repeticoes",
+    "repeticoes": 10
+  },
+  "configuracaoImagens": [
     {
       "id": "1",
-      "titulo": "kugo",
-      "imagemUrl": "assets/images/kugo.jpg",
+      "titulo": "The Man Behind",
+      "imagemUrl": "theman.jpeg",
       "habilitada": true
     },
     {
       "id": "2",
-      "titulo": "theman",
-      "imagemUrl": "assets/images/theman.jpeg",
-      "habilitada": false
+      "titulo": "Kugos",
+      "imagemUrl": "kugo.jpeg",
+      "habilitada": true
     }
-  ]   
+  ],
+  "ranking": [
+    {
+      "id": "1",
+      "nomeJogador": "Leonardo",
+      "pontuacao": 12,
+      "modoJogo": "infinito",
+      "data": "2026-12-06T20:30:00.000Z"
+    },
+    {
+      "nomeJogador": "kekeko",
+      "pontuacao": 2,
+      "modoJogo": "repeticoes",
+      "data": "2026-12-07T00:19:32.084Z",
+      "id": "T9aoNRYDQVo"
+    },
+    {
+      "nomeJogador": "btw",
+      "pontuacao": 10,
+      "modoJogo": "repeticoes",
+      "data": "2026-12-07T00:20:32.449Z",
+      "id": "vORGy5lQVU8"
+    },
+    {
+      "nomeJogador": "keko",
+      "pontuacao": 8,
+      "modoJogo": "repeticoes",
+      "data": "2026-12-07T00:22:50.125Z",
+      "id": "KucWXUfOcx0"
+    },
+    {
+      "nomeJogador": "aaaaa",
+      "pontuacao": 6,
+      "modoJogo": "repeticoes",
+      "data": "2026-12-07T00:27:55.693Z",
+      "id": "HpIJK6CCDQ4"
+    },
+    {
+      "nomeJogador": "fes",
+      "pontuacao": 7,
+      "modoJogo": "repeticoes",
+      "data": "2026-12-07T00:38:58.287Z",
+      "id": "dbbP2T4zNs4"
+    },
+    {
+      "nomeJogador": "aaaa",
+      "pontuacao": 2,
+      "modoJogo": "repeticoes",
+      "data": "2026-12-07T00:40:43.599Z",
+      "id": "wE1zY851ZTo"
+    },
+    {
+      "nomeJogador": "f",
+      "pontuacao": 0,
+      "modoJogo": "repeticoes",
+      "data": "2026-12-07T00:41:01.361Z",
+      "id": "ki-vVW4VhvE"
+    },
+    {
+      "nomeJogador": "aaaa",
+      "pontuacao": 0,
+      "modoJogo": "repeticoes",
+      "data": "2026-12-07T00:42:16.028Z",
+      "id": "MMCf9ejWn-8"
+    },
+    {
+      "nomeJogador": "aaa",
+      "pontuacao": 5,
+      "modoJogo": "repeticoes",
+      "data": "2026-12-07T00:42:32.615Z",
+      "id": "8EcDcm7cTT4"
+    },
+    {
+      "nomeJogador": "testerman",
+      "pontuacao": 10,
+      "modoJogo": "repeticoes",
+      "data": "2026-12-07T01:05:24.620Z",
+      "id": "lrSFnCZVJzY"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

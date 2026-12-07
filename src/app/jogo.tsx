@@ -1,0 +1,551 @@
+import { useConfigImagensFetch } from "@/hooks/useConfigImagensFetch";
+import { useConfigJogoFetch } from "@/hooks/useConfigJogoFetch";
+import { useRankingFetch } from "@/hooks/useRankingFetch";
+import { ConfigImagem } from "@/types/configImagem";
+import { ConfigJogo } from "@/types/configJogo";
+import { resolverImagem } from "@/utils/imagensLocais";
+import { useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import {
+    ActivityIndicator,
+    Alert,
+    Image,
+    Modal,
+    Pressable,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+} from "react-native";
+
+type FaseTela = "informando_nome" | "carregando" | "jogando" | "finalizando";
+type EstadoRodada = "aguardando" | "visivel";
+
+const JANELA_REACAO_MS = 1000;
+const LIMITE_ERROS = 3;
+
+export default function JogoScreen() {
+  const router = useRouter();
+  const { obter: obterConfigJogo } = useConfigJogoFetch();
+  const { listar: listarImagens } = useConfigImagensFetch();
+  const { criar: criarRanking } = useRankingFetch();
+
+  const [nomeJogador, setNomeJogador] = useState("");
+  const [fase, setFase] = useState<FaseTela>("informando_nome");
+  const [estadoRodada, setEstadoRodada] = useState<EstadoRodada>("aguardando");
+  const [pausado, setPausado] = useState(false);
+
+  const [config, setConfig] = useState<ConfigJogo | null>(null);
+  const [imagensAtivas, setImagensAtivas] = useState<ConfigImagem[]>([]);
+  const [imagemAtual, setImagemAtual] = useState<ConfigImagem | null>(null);
+
+  const [pontuacao, setPontuacao] = useState(0);
+  const [erros, setErros] = useState(0);
+  const [aparicoes, setAparicoes] = useState(0);
+
+  // Refs para evitar estado obsoleto dentro de setTimeout
+  const configRef = useRef<ConfigJogo | null>(null);
+  const imagensRef = useRef<ConfigImagem[]>([]);
+  const estadoRodadaRef = useRef<EstadoRodada>("aguardando");
+  const pausadoRef = useRef(false);
+  const faseRef = useRef<FaseTela>("informando_nome");
+  const pontuacaoRef = useRef(0);
+  const errosRef = useRef(0);
+  const aparicoesRef = useRef(0);
+
+  const timeoutEsperaRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timeoutReacaoRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const restanteEsperaMsRef = useRef<number | null>(null);
+  const restanteReacaoMsRef = useRef<number | null>(null);
+  const inicioTimerRef = useRef<number>(0);
+
+  estadoRodadaRef.current = estadoRodada;
+  pausadoRef.current = pausado;
+  faseRef.current = fase;
+  pontuacaoRef.current = pontuacao;
+  errosRef.current = erros;
+  aparicoesRef.current = aparicoes;
+
+  const limparTimers = () => {
+    if (timeoutEsperaRef.current) {
+      clearTimeout(timeoutEsperaRef.current);
+      timeoutEsperaRef.current = null;
+    }
+    if (timeoutReacaoRef.current) {
+      clearTimeout(timeoutReacaoRef.current);
+      timeoutReacaoRef.current = null;
+    }
+  };
+
+  const finalizarPartida = async () => {
+    if (faseRef.current === "finalizando") return;
+    limparTimers();
+    restanteEsperaMsRef.current = null;
+    restanteReacaoMsRef.current = null;
+    setPausado(false);
+    pausadoRef.current = false;
+    setImagemAtual(null);
+    setFase("finalizando");
+    faseRef.current = "finalizando";
+
+    const modo = configRef.current?.modoJogo ?? "infinito";
+    const nomeLimpo = nomeJogador.trim() || "Jogador";
+
+    try {
+      await criarRanking({
+        nomeJogador: nomeLimpo,
+        pontuacao: pontuacaoRef.current,
+        modoJogo: modo,
+        data: new Date().toISOString(),
+      });
+    } catch {
+      Alert.alert(
+        "Aviso",
+        "Não foi possível salvar a pontuação no ranking agora."
+      );
+    } finally {
+      router.replace("/ranking");
+    }
+  };
+
+  const iniciarTimerReacao = (duracaoMs: number) => {
+    if (timeoutReacaoRef.current) {
+      clearTimeout(timeoutReacaoRef.current);
+    }
+    restanteReacaoMsRef.current = duracaoMs;
+    inicioTimerRef.current = Date.now();
+
+    timeoutReacaoRef.current = setTimeout(() => {
+      restanteReacaoMsRef.current = null;
+      if (faseRef.current !== "jogando" || pausadoRef.current) return;
+      if (estadoRodadaRef.current !== "visivel") return;
+
+      const novosErros = errosRef.current + 1;
+      errosRef.current = novosErros;
+      setErros(novosErros);
+      setImagemAtual(null);
+      setEstadoRodada("aguardando");
+      estadoRodadaRef.current = "aguardando";
+
+      if (novosErros >= LIMITE_ERROS) {
+        finalizarPartida();
+        return;
+      }
+
+      agendarProximaAparicao();
+    }, duracaoMs);
+  };
+
+  const mostrarImagemAgora = () => {
+    const pool = imagensRef.current;
+    if (pool.length === 0) return;
+
+    const indice = Math.floor(Math.random() * pool.length);
+    const sorteada = pool[indice];
+
+    const novaAparicao = aparicoesRef.current + 1;
+    aparicoesRef.current = novaAparicao;
+    setAparicoes(novaAparicao);
+
+    setImagemAtual(sorteada);
+    setEstadoRodada("visivel");
+    estadoRodadaRef.current = "visivel";
+
+    iniciarTimerReacao(JANELA_REACAO_MS);
+  };
+
+  const iniciarTimerEspera = (duracaoMs: number) => {
+    if (timeoutEsperaRef.current) {
+      clearTimeout(timeoutEsperaRef.current);
+    }
+    restanteEsperaMsRef.current = duracaoMs;
+    inicioTimerRef.current = Date.now();
+
+    timeoutEsperaRef.current = setTimeout(() => {
+      restanteEsperaMsRef.current = null;
+      if (faseRef.current !== "jogando" || pausadoRef.current) return;
+      mostrarImagemAgora();
+    }, duracaoMs);
+  };
+
+  const agendarProximaAparicao = () => {
+    limparTimers();
+    restanteEsperaMsRef.current = null;
+    restanteReacaoMsRef.current = null;
+
+    const cfg = configRef.current;
+    if (!cfg) return;
+
+    if (
+      cfg.modoJogo === "repeticoes" &&
+      aparicoesRef.current >= cfg.repeticoes
+    ) {
+      finalizarPartida();
+      return;
+    }
+
+    setImagemAtual(null);
+    setEstadoRodada("aguardando");
+    estadoRodadaRef.current = "aguardando";
+
+    const maxMs = Math.max(500, cfg.tempoMaximoSegundos * 1000);
+    const delayMs = Math.max(250, Math.random() * maxMs);
+    iniciarTimerEspera(delayMs);
+  };
+
+  const confirmarNomeEIniciar = async () => {
+    const nomeLimpo = nomeJogador.trim();
+    if (!nomeLimpo) {
+      Alert.alert("Atenção", "Digite seu nome para começar.");
+      return;
+    }
+
+    limparTimers();
+    setFase("carregando");
+    faseRef.current = "carregando";
+    setPontuacao(0);
+    pontuacaoRef.current = 0;
+    setErros(0);
+    errosRef.current = 0;
+    setAparicoes(0);
+    aparicoesRef.current = 0;
+    setPausado(false);
+    pausadoRef.current = false;
+
+    try {
+      const [cfg, imgs] = await Promise.all([
+        obterConfigJogo(),
+        listarImagens(),
+      ]);
+
+      const habilitadas = imgs.filter((item) => item.habilitada);
+      if (habilitadas.length === 0) {
+        Alert.alert(
+          "Sem imagens ativas",
+          "Habilite ao menos uma imagem nas configurações antes de jogar."
+        );
+        setFase("informando_nome");
+        faseRef.current = "informando_nome";
+        return;
+      }
+
+      setConfig(cfg);
+      configRef.current = cfg;
+      setImagensAtivas(habilitadas);
+      imagensRef.current = habilitadas;
+
+      setFase("jogando");
+      faseRef.current = "jogando";
+      agendarProximaAparicao();
+    } catch {
+      Alert.alert("Erro", "Não foi possível carregar as configurações do jogo.");
+      setFase("informando_nome");
+      faseRef.current = "informando_nome";
+    }
+  };
+
+  const pausarJogo = () => {
+    if (faseRef.current !== "jogando" || pausadoRef.current) return;
+
+    const decorrido = Date.now() - inicioTimerRef.current;
+    if (
+      estadoRodadaRef.current === "aguardando" &&
+      restanteEsperaMsRef.current !== null
+    ) {
+      restanteEsperaMsRef.current = Math.max(
+        100,
+        restanteEsperaMsRef.current - decorrido
+      );
+    } else if (
+      estadoRodadaRef.current === "visivel" &&
+      restanteReacaoMsRef.current !== null
+    ) {
+      restanteReacaoMsRef.current = Math.max(
+        100,
+        restanteReacaoMsRef.current - decorrido
+      );
+    }
+
+    limparTimers();
+    setPausado(true);
+    pausadoRef.current = true;
+  };
+
+  const retomarJogo = () => {
+    if (faseRef.current !== "jogando" || !pausadoRef.current) return;
+
+    setPausado(false);
+    pausadoRef.current = false;
+
+    if (estadoRodadaRef.current === "aguardando") {
+      iniciarTimerEspera(restanteEsperaMsRef.current ?? 500);
+    } else if (estadoRodadaRef.current === "visivel") {
+      iniciarTimerReacao(restanteReacaoMsRef.current ?? JANELA_REACAO_MS);
+    }
+  };
+
+  const aoTocarNaTela = () => {
+    if (faseRef.current !== "jogando" || pausadoRef.current) return;
+    if (estadoRodadaRef.current !== "visivel") return;
+
+    if (timeoutReacaoRef.current) {
+      clearTimeout(timeoutReacaoRef.current);
+      timeoutReacaoRef.current = null;
+    }
+    restanteReacaoMsRef.current = null;
+
+    const novaPontuacao = pontuacaoRef.current + 1;
+    pontuacaoRef.current = novaPontuacao;
+    setPontuacao(novaPontuacao);
+
+    agendarProximaAparicao();
+  };
+
+  useEffect(() => {
+    return () => limparTimers();
+  }, []);
+
+  const fonteImagemAtual = imagemAtual
+    ? resolverImagem(imagemAtual.imagemUrl)
+    : null;
+
+  if (fase === "informando_nome") {
+    return (
+      <View style={styles.nomeContainer}>
+        <Text style={styles.tituloNome}>Quem vai jogar?</Text>
+        <Text style={styles.subtituloNome}>
+          Toque na tela em até 1 segundo sempre que uma imagem aparecer no
+          centro. Você pode errar até {LIMITE_ERROS} vezes.
+        </Text>
+
+        <TextInput
+          style={styles.inputNome}
+          placeholder="Digite seu nome"
+          value={nomeJogador}
+          onChangeText={setNomeJogador}
+          maxLength={24}
+          autoFocus
+        />
+
+        <Pressable onPress={confirmarNomeEIniciar} style={styles.botaoConfirmar}>
+          <Text style={styles.textoBotao}>Confirmar e começar</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (fase === "carregando" || fase === "finalizando") {
+    return (
+      <View style={styles.centro}>
+        <ActivityIndicator size="large" color="#2563EB" />
+        <Text style={styles.textoStatus}>
+          {fase === "carregando"
+            ? "Preparando partida..."
+            : "Salvando no ranking..."}
+        </Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.jogoContainer}>
+      {/* HUD superior: Pausa à esquerda, Pontos à direita */}
+      <View style={styles.hud}>
+        <Pressable onPress={pausarJogo} style={styles.botaoPausa}>
+          <Text style={styles.textoPausa}>Pausar</Text>
+        </Pressable>
+
+        <View style={styles.placarDireita}>
+          <Text style={styles.textoPontos}>Pontos: {pontuacao}</Text>
+          <Text style={styles.textoErros}>
+            Erros: {erros}/{LIMITE_ERROS}
+          </Text>
+          {config?.modoJogo === "repeticoes" && (
+            <Text style={styles.textoRodada}>
+              {aparicoes}/{config.repeticoes}
+            </Text>
+          )}
+        </View>
+      </View>
+
+      {/* Área clicável completa para reagir à imagem central */}
+      <Pressable onPress={aoTocarNaTela} style={styles.arenaCompleta}>
+        {estadoRodada === "visivel" && fonteImagemAtual ? (
+          <Image
+            source={fonteImagemAtual}
+            style={styles.imagemCentral}
+            resizeMode="contain"
+          />
+        ) : (
+          <Text style={styles.textoAguardando}>Fique atento...</Text>
+        )}
+      </Pressable>
+
+      {/* Modal de pausa com opção de encerrar */}
+      <Modal visible={pausado} transparent animationType="fade">
+        <View style={styles.modalFundo}>
+          <View style={styles.modalCaixa}>
+            <Text style={styles.modalTitulo}>Jogo pausado</Text>
+            <Text style={styles.modalInfo}>
+              Jogador: {nomeJogador.trim() || "Jogador"} • Pontos: {pontuacao}
+            </Text>
+
+            <Pressable onPress={retomarJogo} style={styles.botaoConfirmar}>
+              <Text style={styles.textoBotao}>Continuar</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={finalizarPartida}
+              style={styles.botaoEncerrar}
+            >
+              <Text style={styles.textoBotao}>Encerrar partida</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  centro: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: "#F8FAFC",
+  },
+  textoStatus: {
+    fontSize: 16,
+    color: "#334155",
+  },
+  nomeContainer: {
+    flex: 1,
+    justifyContent: "center",
+    padding: 24,
+    gap: 14,
+    backgroundColor: "#F8FAFC",
+  },
+  tituloNome: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: "#0F172A",
+  },
+  subtituloNome: {
+    fontSize: 15,
+    color: "#475569",
+    lineHeight: 22,
+  },
+  inputNome: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: "#0F172A",
+  },
+  botaoConfirmar: {
+    backgroundColor: "#2563EB",
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: "center",
+  },
+  textoBotao: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  jogoContainer: {
+    flex: 1,
+    backgroundColor: "#F8FAFC",
+  },
+  hud: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    paddingTop: 48,
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    zIndex: 10,
+  },
+  botaoPausa: {
+    backgroundColor: "#0F172A",
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  textoPausa: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+    fontSize: 14,
+  },
+  placarDireita: {
+    alignItems: "flex-end",
+    gap: 2,
+  },
+  textoPontos: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#0F172A",
+  },
+  textoErros: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#DC2626",
+  },
+  textoRodada: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#475569",
+  },
+  arenaCompleta: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  imagemCentral: {
+    width: 220,
+    height: 220,
+  },
+  textoAguardando: {
+    fontSize: 18,
+    color: "#64748B",
+    fontWeight: "500",
+  },
+  modalFundo: {
+    flex: 1,
+    backgroundColor: "rgba(15, 23, 42, 0.55)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  modalCaixa: {
+    width: "100%",
+    maxWidth: 340,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    padding: 20,
+    gap: 12,
+  },
+  modalTitulo: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: "#0F172A",
+    textAlign: "center",
+  },
+  modalInfo: {
+    fontSize: 14,
+    color: "#475569",
+    textAlign: "center",
+    marginBottom: 4,
+  },
+  botaoEncerrar: {
+    backgroundColor: "#DC2626",
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: "center",
+  },
+});
