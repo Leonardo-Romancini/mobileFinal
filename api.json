@@ -124,6 +124,13 @@
       "modoJogo": "infinito",
       "data": "2026-12-08T14:21:34.987Z",
       "id": "-mdDhsBSc4Q"
+    },
+    {
+      "nomeJogador": "kkk",
+      "pontuacao": 0,
+      "modoJogo": "infinito",
+      "data": "2026-12-08T15:59:37.690Z",
+      "id": "pmQFeEPfMs0"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

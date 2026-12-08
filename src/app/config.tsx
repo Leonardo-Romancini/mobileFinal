@@ -8,7 +8,6 @@ import {
   Alert,
   FlatList,
   Image,
-  ImageBackground,
   Pressable,
   StyleSheet,
   Switch,
@@ -135,26 +134,28 @@ export default function ConfiguracaoScreen() {
 
   if (!configRascunho) {
     return (
-      <ImageBackground
-        source={FUNDO_CONFIG}
-        style={styles.background}
-        imageStyle={styles.imagemFundo}
-        resizeMode="cover"
-      >
+      <View style={styles.tela}>
+        <Image
+          source={FUNDO_CONFIG}
+          style={styles.fundo}
+          resizeMode="cover"
+        />
+
         <View style={styles.container}>
-          <Text>Carregando configurações...</Text>
+          <Text style={styles.textoCarregando}>Carregando configurações...</Text>
         </View>
-      </ImageBackground>
+      </View>
     );
   }
 
   return (
-    <ImageBackground
-      source={FUNDO_CONFIG}
-      style={styles.background}
-      imageStyle={styles.imagemFundo}
-      resizeMode="cover"
-    >
+    <View style={styles.tela}>
+      <Image
+        source={FUNDO_CONFIG}
+        style={styles.fundo}
+        resizeMode="cover"
+      />
+
       <View style={styles.container}>
         <FlatList
           data={imagensRascunho}
@@ -172,6 +173,7 @@ export default function ConfiguracaoScreen() {
                 value={String(configRascunho.tempoMaximoSegundos)}
                 onChangeText={alterarTempo}
                 placeholder="Ex.: 5"
+                placeholderTextColor="#71717A"
               />
 
               <Text style={styles.rotulo}>Modo de jogo</Text>
@@ -224,6 +226,7 @@ export default function ConfiguracaoScreen() {
                     value={repeticoesTexto}
                     onChangeText={alterarRepeticoes}
                     placeholder="Ex.: 10"
+                    placeholderTextColor="#71717A"
                   />
                 </View>
               )}
@@ -248,6 +251,8 @@ export default function ConfiguracaoScreen() {
                 <Switch
                   value={item.habilitada}
                   onValueChange={() => alternarImagem(item.id)}
+                  trackColor={{ false: "#3F3F46", true: "#71717A" }}
+                  thumbColor={item.habilitada ? "#F4F4F5" : "#A1A1AA"}
                 />
               </View>
             );
@@ -262,22 +267,29 @@ export default function ConfiguracaoScreen() {
             (!haAlteracoes || salvando) && styles.botaoDesabilitado,
           ]}
         >
-          <Text style={styles.textoBotao}>
+          <Text
+            style={[
+              styles.textoBotao,
+              (!haAlteracoes || salvando) && styles.textoBotaoDesabilitado,
+            ]}
+          >
             {salvando ? "Salvando..." : "Confirmar alterações"}
           </Text>
         </Pressable>
       </View>
-    </ImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
+  tela: {
     flex: 1,
     width: "100%",
     height: "100%",
+    backgroundColor: "#090A0C",
   },
-  imagemFundo: {
+  fundo: {
+    ...StyleSheet.absoluteFill,
     width: "100%",
     height: "100%",
   },
@@ -287,6 +299,14 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 12,
   },
+  textoCarregando: {
+    color: "#E4E4E7",
+    fontSize: 16,
+    fontWeight: "600",
+    textShadowColor: "rgba(0, 0, 0, 0.85)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
+  },
   secaoGeral: {
     gap: 8,
     marginBottom: 8,
@@ -294,6 +314,10 @@ const styles = StyleSheet.create({
   tituloSecao: {
     fontSize: 18,
     fontWeight: "700",
+    color: "#F4F4F5",
+    textShadowColor: "rgba(0, 0, 0, 0.85)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   espacoTopo: {
     marginTop: 12,
@@ -301,15 +325,20 @@ const styles = StyleSheet.create({
   rotulo: {
     fontSize: 14,
     fontWeight: "600",
+    color: "#D4D4D8",
+    textShadowColor: "rgba(0, 0, 0, 0.85)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   input: {
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#52525B",
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(24, 24, 27, 0.88)",
+    color: "#F4F4F5",
   },
   modoLinha: {
     flexDirection: "row",
@@ -320,21 +349,22 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#52525B",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(24, 24, 27, 0.88)",
   },
   modoBotaoAtivo: {
-    backgroundColor: "#2563EB",
-    borderColor: "#2563EB",
+    backgroundColor: "#E4E4E7",
+    borderColor: "#F4F4F5",
   },
   modoTexto: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#0F172A",
+    color: "#E4E4E7",
   },
   modoTextoAtivo: {
-    color: "#FFFFFF",
+    color: "#090A0C",
+    fontWeight: "700",
   },
   campoRepeticoes: {
     gap: 6,
@@ -346,28 +376,43 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 12,
     paddingVertical: 8,
+    paddingHorizontal: 10,
+    marginBottom: 6,
+    borderRadius: 8,
+    backgroundColor: "rgba(20, 21, 24, 0.82)",
+    borderWidth: 1,
+    borderColor: "rgba(113, 113, 122, 0.45)",
   },
   thumb: {
     width: 48,
     height: 48,
     borderRadius: 6,
+    backgroundColor: "#27272A",
   },
   tituloImagem: {
     flex: 1,
     fontSize: 16,
+    color: "#F4F4F5",
+    fontWeight: "500",
   },
   botaoConfirmar: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#E4E4E7",
     padding: 14,
     borderRadius: 8,
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#F4F4F5",
   },
   botaoDesabilitado: {
-    backgroundColor: "#94A3B8",
+    backgroundColor: "rgba(39, 39, 42, 0.85)",
+    borderColor: "#3F3F46",
   },
   textoBotao: {
-    color: "#FFFFFF",
+    color: "#090A0C",
     fontWeight: "700",
     fontSize: 16,
+  },
+  textoBotaoDesabilitado: {
+    color: "#71717A",
   },
 });

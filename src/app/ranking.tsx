@@ -3,13 +3,13 @@ import { RegistroRanking } from "@/types/ranking";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    FlatList,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 
 export default function RankingScreen() {
@@ -47,7 +47,7 @@ export default function RankingScreen() {
     <View style={styles.container}>
       {carregando ? (
         <View style={styles.centro}>
-          <ActivityIndicator size="large" color="#2563EB" />
+          <ActivityIndicator size="large" color="#10B981" />
         </View>
       ) : (
         <FlatList
@@ -67,8 +67,20 @@ export default function RankingScreen() {
               <View
                 style={[styles.card, destaqueTop3 && styles.cardDestaque]}
               >
-                <View style={styles.posicaoBadge}>
-                  <Text style={styles.posicaoTexto}>#{posicao}</Text>
+                <View
+                  style={[
+                    styles.posicaoBadge,
+                    destaqueTop3 && styles.posicaoBadgeDestaque,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.posicaoTexto,
+                      destaqueTop3 && styles.posicaoTextoDestaque,
+                    ]}
+                  >
+                    #{posicao}
+                  </Text>
                 </View>
 
                 <View style={styles.info}>
@@ -109,8 +121,9 @@ export default function RankingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    width: "100%",
     padding: 16,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#050908",
     gap: 16,
   },
   centro: {
@@ -124,36 +137,49 @@ const styles = StyleSheet.create({
   },
   vazio: {
     textAlign: "center",
-    color: "#64748B",
+    color: "#B8D4C8",
     fontSize: 16,
     marginTop: 40,
+    textShadowColor: "rgba(0, 0, 0, 0.85)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   card: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(15, 36, 32, 0.86)",
     padding: 14,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#2C5E52",
     gap: 12,
   },
   cardDestaque: {
-    borderColor: "#93C5FD",
-    backgroundColor: "#EFF6FF",
+    borderColor: "#10B981",
+    backgroundColor: "rgba(21, 56, 49, 0.92)",
   },
   posicaoBadge: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "#2563EB",
+    backgroundColor: "#091714",
+    borderWidth: 1,
+    borderColor: "#2C5E52",
     alignItems: "center",
     justifyContent: "center",
   },
+  posicaoBadgeDestaque: {
+    backgroundColor: "#10B981",
+    borderColor: "#6EE7B7",
+  },
   posicaoTexto: {
-    color: "#FFFFFF",
+    color: "#F0FDF9",
     fontWeight: "700",
     fontSize: 14,
+  },
+  posicaoTextoDestaque: {
+    color: "#05110D",
+    fontWeight: "800",
   },
   info: {
     flex: 1,
@@ -162,41 +188,43 @@ const styles = StyleSheet.create({
   nome: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#0F172A",
+    color: "#F0FDF9",
   },
   detalhes: {
     fontSize: 12,
-    color: "#475569",
+    color: "#B8D4C8",
   },
   pontos: {
     fontSize: 17,
     fontWeight: "800",
-    color: "#1D4ED8",
+    color: "#6EE7B7",
   },
   rodape: {
     gap: 10,
   },
   botaoPrimario: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#10B981",
     paddingVertical: 14,
     borderRadius: 10,
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#6EE7B7",
   },
   textoBotaoPrimario: {
-    color: "#FFFFFF",
+    color: "#05110D",
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   botaoSecundario: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(15, 36, 32, 0.86)",
     paddingVertical: 13,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#2C5E52",
     alignItems: "center",
   },
   textoBotaoSecundario: {
-    color: "#0F172A",
+    color: "#F0FDF9",
     fontSize: 15,
     fontWeight: "600",
   },

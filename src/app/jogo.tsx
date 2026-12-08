@@ -10,7 +10,6 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  ImageBackground,
   Modal,
   Pressable,
   StyleSheet,
@@ -313,12 +312,13 @@ export default function JogoScreen() {
 
   if (fase === "informando_nome") {
     return (
-      <ImageBackground
-        source={FUNDO_TELA}
-        style={styles.background}
-        imageStyle={styles.imagemFundo}
-        resizeMode="cover"
-      >
+      <View style={styles.tela}>
+        <Image
+          source={FUNDO_TELA}
+          style={styles.fundo}
+          resizeMode="cover"
+        />
+
         <View style={styles.nomeContainer}>
           <Text style={styles.tituloNome}>Quem vai jogar?</Text>
           <Text style={styles.subtituloNome}>
@@ -329,6 +329,7 @@ export default function JogoScreen() {
           <TextInput
             style={styles.inputNome}
             placeholder="Digite seu nome"
+            placeholderTextColor="#6E8E82"
             value={nomeJogador}
             onChangeText={setNomeJogador}
             maxLength={24}
@@ -339,37 +340,39 @@ export default function JogoScreen() {
             <Text style={styles.textoBotao}>Confirmar e começar</Text>
           </Pressable>
         </View>
-      </ImageBackground>
+      </View>
     );
   }
 
   if (fase === "carregando" || fase === "finalizando") {
     return (
-      <ImageBackground
-        source={FUNDO_TELA}
-        style={styles.background}
-        imageStyle={styles.imagemFundo}
-        resizeMode="cover"
-      >
+      <View style={styles.tela}>
+        <Image
+          source={FUNDO_TELA}
+          style={styles.fundo}
+          resizeMode="cover"
+        />
+
         <View style={styles.centro}>
-          <ActivityIndicator size="large" color="#2563EB" />
+          <ActivityIndicator size="large" color="#10B981" />
           <Text style={styles.textoStatus}>
             {fase === "carregando"
               ? "Preparando partida..."
               : "Salvando no ranking..."}
           </Text>
         </View>
-      </ImageBackground>
+      </View>
     );
   }
 
   return (
-    <ImageBackground
-      source={FUNDO_TELA}
-      style={styles.background}
-      imageStyle={styles.imagemFundo}
-      resizeMode="cover"
-    >
+    <View style={styles.tela}>
+      <Image
+        source={FUNDO_TELA}
+        style={styles.fundo}
+        resizeMode="cover"
+      />
+
       <View style={styles.jogoContainer}>
         {/* HUD superior: Pausa à esquerda, Pontos à direita */}
         <View style={styles.hud}>
@@ -403,7 +406,6 @@ export default function JogoScreen() {
           )}
         </Pressable>
 
-        {/* Modal de pausa com opção de encerrar */}
         <Modal visible={pausado} transparent animationType="fade">
           <View style={styles.modalFundo}>
             <View style={styles.modalCaixa}>
@@ -426,17 +428,19 @@ export default function JogoScreen() {
           </View>
         </Modal>
       </View>
-    </ImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
+  tela: {
     flex: 1,
     width: "100%",
     height: "100%",
+    backgroundColor: "#050908",
   },
-  imagemFundo: {
+  fundo: {
+    ...StyleSheet.absoluteFill,
     width: "100%",
     height: "100%",
   },
@@ -449,7 +453,11 @@ const styles = StyleSheet.create({
   },
   textoStatus: {
     fontSize: 16,
-    color: "#334155",
+    color: "#E2F4EC",
+    fontWeight: "600",
+    textShadowColor: "rgba(0, 0, 0, 0.85)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   nomeContainer: {
     flex: 1,
@@ -461,33 +469,41 @@ const styles = StyleSheet.create({
   tituloNome: {
     fontSize: 26,
     fontWeight: "800",
-    color: "#0F172A",
+    color: "#F0FDF9",
+    textShadowColor: "rgba(0, 0, 0, 0.85)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 6,
   },
   subtituloNome: {
     fontSize: 15,
-    color: "#475569",
+    color: "#B8D4C8",
     lineHeight: 22,
+    textShadowColor: "rgba(0, 0, 0, 0.85)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   inputNome: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(15, 36, 32, 0.9)",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#2C5E52",
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
-    color: "#0F172A",
+    color: "#F0FDF9",
   },
   botaoConfirmar: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#10B981",
     paddingVertical: 14,
     borderRadius: 10,
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#6EE7B7",
   },
   textoBotao: {
-    color: "#FFFFFF",
+    color: "#05110D",
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   jogoContainer: {
     flex: 1,
@@ -503,34 +519,42 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   botaoPausa: {
-    backgroundColor: "#0F172A",
+    backgroundColor: "rgba(15, 36, 32, 0.88)",
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#2C5E52",
   },
   textoPausa: {
-    color: "#FFFFFF",
+    color: "#F0FDF9",
     fontWeight: "700",
     fontSize: 14,
   },
   placarDireita: {
     alignItems: "flex-end",
     gap: 2,
+    backgroundColor: "rgba(5, 9, 8, 0.65)",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "rgba(44, 94, 82, 0.6)",
   },
   textoPontos: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#0F172A",
+    color: "#F0FDF9",
   },
   textoErros: {
     fontSize: 14,
-    fontWeight: "600",
-    color: "#DC2626",
+    fontWeight: "700",
+    color: "#FCA5A5",
   },
   textoRodada: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#475569",
+    color: "#A7C4B8",
   },
   arenaCompleta: {
     flex: 1,
@@ -545,12 +569,15 @@ const styles = StyleSheet.create({
   },
   textoAguardando: {
     fontSize: 18,
-    color: "#64748B",
-    fontWeight: "500",
+    color: "#D9FFF2",
+    fontWeight: "600",
+    textShadowColor: "rgba(0, 0, 0, 0.85)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 5,
   },
   modalFundo: {
     flex: 1,
-    backgroundColor: "rgba(15, 23, 42, 0.55)",
+    backgroundColor: "rgba(5, 9, 8, 0.78)",
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
@@ -558,20 +585,22 @@ const styles = StyleSheet.create({
   modalCaixa: {
     width: "100%",
     maxWidth: 340,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#0F2420",
     borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#2C5E52",
     padding: 20,
     gap: 12,
   },
   modalTitulo: {
     fontSize: 20,
     fontWeight: "800",
-    color: "#0F172A",
+    color: "#F0FDF9",
     textAlign: "center",
   },
   modalInfo: {
     fontSize: 14,
-    color: "#475569",
+    color: "#B8D4C8",
     textAlign: "center",
     marginBottom: 4,
   },
@@ -580,5 +609,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 10,
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#FCA5A5",
   },
 });

@@ -4,13 +4,13 @@ import { StatusBar } from "expo-status-bar";
 export default function RootLayout() {
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: "#F8FAFC" },
-          headerTintColor: "#0F172A",
+          headerStyle: { backgroundColor: "#12161C" },
+          headerTintColor: "#F1F5F9",
           headerTitleStyle: { fontWeight: "700" },
-          contentStyle: { backgroundColor: "#F8FAFC" },
+          contentStyle: { backgroundColor: "#090B0E" },
         }}
       >
         <Stack.Screen
