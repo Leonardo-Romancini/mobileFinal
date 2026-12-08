@@ -1,4 +1,4 @@
-import { useRankingFetch } from "@/hooks/useRankingFetch";
+import { useRankingAxios } from "@/hooks/useRankingAxios";
 import { RegistroRanking } from "@/types/ranking";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
@@ -15,7 +15,7 @@ import {
 //Definitivamente poderia ter um limite ou uma paginação
 export default function RankingScreen() {
   const router = useRouter();
-  const { listar } = useRankingFetch();
+  const { listar } = useRankingAxios();
 
   const [registros, setRegistros] = useState<RegistroRanking[]>([]);
   const [carregando, setCarregando] = useState(true);

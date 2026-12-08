@@ -1,9 +1,11 @@
-import { useConfigImagensFetch } from "@/hooks/useConfigImagensFetch";
-import { useConfigJogoFetch } from "@/hooks/useConfigJogoFetch";
-import { useRankingFetch } from "@/hooks/useRankingFetch";
+import { useConfigImagensAxios } from "@/hooks/useConfigImagensAxios";
+import { useConfigJogoAxios } from "@/hooks/useConfigJogoAxios";
+import { useRankingAxios } from "@/hooks/useRankingAxios";
 import { ConfigImagem } from "@/types/configImagem";
 import { ConfigJogo } from "@/types/configJogo";
+import { resolverAudio } from "@/utils/audiosLocais";
 import { resolverImagem } from "@/utils/imagensLocais";
+import { useAudioPlayer } from "expo-audio";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -27,9 +29,10 @@ const FUNDO_TELA = require("../../assets/images/background.png");
 
 export default function JogoScreen() {
   const router = useRouter();
-  const { obter: obterConfigJogo } = useConfigJogoFetch();
-  const { listar: listarImagens } = useConfigImagensFetch();
-  const { criar: criarRanking } = useRankingFetch();
+  const { obter: obterConfigJogo } = useConfigJogoAxios();
+  const { listar: listarImagens } = useConfigImagensAxios();
+  const { criar: criarRanking } = useRankingAxios();
+  const player = useAudioPlayer(null);
 
   const [nomeJogador, setNomeJogador] = useState("");
   const [fase, setFase] = useState<FaseTela>("informando_nome");
@@ -67,6 +70,30 @@ export default function JogoScreen() {
   errosRef.current = erros;
   aparicoesRef.current = aparicoes;
 
+  const pararAudio = () => {
+    try {
+      player.pause();
+      player.seekTo(0);
+    } catch {
+      // Ignora falhas se o player ainda não tiver fonte carregada
+    }
+  };
+
+  const tocarEfeitoImagem = (item: ConfigImagem) => {
+    const fonteAudio = resolverAudio(
+      (item as ConfigImagem & { audioUrl?: string }).audioUrl
+    );
+    if (!fonteAudio) return;
+
+    try {
+      player.replace(fonteAudio);
+      player.seekTo(0);
+      player.play();
+    } catch {
+      // Não interrompe a rodada se o áudio falhar no dispositivo
+    }
+  };
+
   //desejo que nada no mundo precise de timers
   const limparTimers = () => {
     if (timeoutEsperaRef.current) {
@@ -83,6 +110,7 @@ export default function JogoScreen() {
   const finalizarPartida = async () => {
     if (faseRef.current === "finalizando") return;
     limparTimers();
+    pararAudio();
     restanteEsperaMsRef.current = null;
     restanteReacaoMsRef.current = null;
     setPausado(false);
@@ -138,7 +166,6 @@ export default function JogoScreen() {
     }, duracaoMs);
   };
 
-  //realmente considerei ver soundeffects mas infelizmente o prazo de miseros 3 dias para todo esse projeto foi curto demais professor
   const mostrarImagemAgora = () => {
     const pool = imagensRef.current;
     if (pool.length === 0) return;
@@ -154,6 +181,7 @@ export default function JogoScreen() {
     setEstadoRodada("visivel");
     estadoRodadaRef.current = "visivel";
 
+    tocarEfeitoImagem(sorteada);
     iniciarTimerReacao(JANELA_REACAO_MS);
   };
 
@@ -270,6 +298,7 @@ export default function JogoScreen() {
     }
 
     limparTimers();
+    pararAudio();
     setPausado(true);
     pausadoRef.current = true;
   };
@@ -305,7 +334,10 @@ export default function JogoScreen() {
   };
 
   useEffect(() => {
-    return () => limparTimers();
+    return () => {
+      limparTimers();
+      pararAudio();
+    };
   }, []);
 
   const fonteImagemAtual = imagemAtual

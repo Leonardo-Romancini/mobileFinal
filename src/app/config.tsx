@@ -1,27 +1,27 @@
-import { useConfigImagensFetch } from "@/hooks/useConfigImagensFetch";
-import { useConfigJogoFetch } from "@/hooks/useConfigJogoFetch";
+import { useConfigImagensAxios } from "@/hooks/useConfigImagensAxios";
+import { useConfigJogoAxios } from "@/hooks/useConfigJogoAxios";
 import { ConfigImagem } from "@/types/configImagem";
 import { ConfigJogo, ModoJogo } from "@/types/configJogo";
 import { resolverImagem } from "@/utils/imagensLocais";
 import { useEffect, useMemo, useState } from "react";
 import {
-    Alert,
-    FlatList,
-    Image,
-    Pressable,
-    StyleSheet,
-    Switch,
-    Text,
-    TextInput,
-    View,
+  Alert,
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 
 const FUNDO_CONFIG = require("../../assets/images/configback.jpg");
 
 export default function ConfiguracaoScreen() {
   const { obter: obterConfigJogo, atualizar: atualizarConfigJogo } =
-    useConfigJogoFetch();
-  const { listar: listarImagens, atualizarStatus } = useConfigImagensFetch();
+    useConfigJogoAxios();
+  const { listar: listarImagens, atualizarStatus } = useConfigImagensAxios();
 
   const [configOriginal, setConfigOriginal] = useState<ConfigJogo | null>(null);
   const [configRascunho, setConfigRascunho] = useState<ConfigJogo | null>(null);
@@ -78,7 +78,7 @@ export default function ConfiguracaoScreen() {
     );
   };
 
-  //foi IA que explanou esse useMemo e é bem conveniente 
+  //foi IA que explanou esse useMemo e é bem conveniente
   const configNormalizada = useMemo(() => {
     if (!configRascunho) return null;
     const tempoAjustado =
