@@ -1,5 +1,7 @@
 import { ImageSourcePropType } from "react-native";
 
+//gambiarra para justificar o uso do api.json que nasceu após eu descobrir sobre essa desgraça de require
+//ideia cortesia de IA 
 export const IMAGENS_LOCAIS: Record<string, ImageSourcePropType> = {
   "theman.jpeg": require("../../assets/images/theman.jpeg"),
   "kugo.jpeg": require("../../assets/images/kugo.jpeg"),

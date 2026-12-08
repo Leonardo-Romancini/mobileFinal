@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 
+//Definitivamente poderia ter um limite ou uma paginação
 export default function RankingScreen() {
   const router = useRouter();
   const { listar } = useRankingFetch();

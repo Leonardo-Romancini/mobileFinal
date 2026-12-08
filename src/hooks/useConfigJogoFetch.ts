@@ -1,5 +1,6 @@
 import { ConfigJogo } from "@/types/configJogo";
 
+//mencionar nos 3 que usar localhost simplesmente é mais fácil
 const BASE_URL = "http://localhost:3000";
 const URL_API = `${BASE_URL}/configuracaoJogo`;
 

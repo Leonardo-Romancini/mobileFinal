@@ -67,6 +67,7 @@ export default function JogoScreen() {
   errosRef.current = erros;
   aparicoesRef.current = aparicoes;
 
+  //desejo que nada no mundo precise de timers
   const limparTimers = () => {
     if (timeoutEsperaRef.current) {
       clearTimeout(timeoutEsperaRef.current);
@@ -78,6 +79,7 @@ export default function JogoScreen() {
     }
   };
 
+  //Não vai ter tela de game over .
   const finalizarPartida = async () => {
     if (faseRef.current === "finalizando") return;
     limparTimers();
@@ -88,7 +90,6 @@ export default function JogoScreen() {
     setImagemAtual(null);
     setFase("finalizando");
     faseRef.current = "finalizando";
-
     const modo = configRef.current?.modoJogo ?? "infinito";
     const nomeLimpo = nomeJogador.trim() || "Jogador";
 
@@ -137,6 +138,7 @@ export default function JogoScreen() {
     }, duracaoMs);
   };
 
+  //realmente considerei ver soundeffects mas infelizmente o prazo de miseros 3 dias para todo esse projeto foi curto demais professor
   const mostrarImagemAgora = () => {
     const pool = imagensRef.current;
     if (pool.length === 0) return;
@@ -374,7 +376,6 @@ export default function JogoScreen() {
       />
 
       <View style={styles.jogoContainer}>
-        {/* HUD superior: Pausa à esquerda, Pontos à direita */}
         <View style={styles.hud}>
           <Pressable onPress={pausarJogo} style={styles.botaoPausa}>
             <Text style={styles.textoPausa}>Pausar</Text>
@@ -393,7 +394,6 @@ export default function JogoScreen() {
           </View>
         </View>
 
-        {/* Área clicável completa para reagir à imagem central */}
         <Pressable onPress={aoTocarNaTela} style={styles.arenaCompleta}>
           {estadoRodada === "visivel" && fonteImagemAtual ? (
             <Image

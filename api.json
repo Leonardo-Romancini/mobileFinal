@@ -131,6 +131,20 @@
       "modoJogo": "infinito",
       "data": "2026-12-08T15:59:37.690Z",
       "id": "pmQFeEPfMs0"
+    },
+    {
+      "nomeJogador": "La mort",
+      "pontuacao": 12,
+      "modoJogo": "infinito",
+      "data": "2026-12-08T18:04:02.927Z",
+      "id": "_aSVZww-GQg"
+    },
+    {
+      "nomeJogador": "keko",
+      "pontuacao": 16,
+      "modoJogo": "infinito",
+      "data": "2026-12-08T19:31:55.080Z",
+      "id": "0BmvU2JYqMA"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

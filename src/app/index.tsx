@@ -28,7 +28,7 @@ export default function Index() {
 
       <View style={styles.conteudo}>
         <View style={styles.cabecalho}>
-          <Text style={styles.titulo}>Pura-Adrenalina-E-Intensidade-Clicker</Text>
+          <Text style={styles.titulo}>Clicker-Aterrorizante-Assustador-e-Assombroso</Text>
           <Text style={styles.subtitulo}>
             Clique na imagem dentro de 1 segundo para pontuar
           </Text>

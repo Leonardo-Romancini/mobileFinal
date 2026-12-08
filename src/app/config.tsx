@@ -5,15 +5,15 @@ import { ConfigJogo, ModoJogo } from "@/types/configJogo";
 import { resolverImagem } from "@/utils/imagensLocais";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Alert,
-  FlatList,
-  Image,
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  View,
+    Alert,
+    FlatList,
+    Image,
+    Pressable,
+    StyleSheet,
+    Switch,
+    Text,
+    TextInput,
+    View,
 } from "react-native";
 
 const FUNDO_CONFIG = require("../../assets/images/configback.jpg");
@@ -25,6 +25,7 @@ export default function ConfiguracaoScreen() {
 
   const [configOriginal, setConfigOriginal] = useState<ConfigJogo | null>(null);
   const [configRascunho, setConfigRascunho] = useState<ConfigJogo | null>(null);
+  const [tempoMaximoTexto, setTempoMaximoTexto] = useState("5");
   const [repeticoesTexto, setRepeticoesTexto] = useState("10");
 
   const [imagensOriginais, setImagensOriginais] = useState<ConfigImagem[]>([]);
@@ -35,6 +36,7 @@ export default function ConfiguracaoScreen() {
     const [confg, imgs] = await Promise.all([obterConfigJogo(), listarImagens()]);
     setConfigOriginal(confg);
     setConfigRascunho(confg);
+    setTempoMaximoTexto(String(confg.tempoMaximoSegundos));
     setRepeticoesTexto(String(confg.repeticoes));
     setImagensOriginais(imgs);
     setImagensRascunho(imgs);
@@ -46,9 +48,11 @@ export default function ConfiguracaoScreen() {
     });
   }, []);
 
+  //de alguma forma sempre que tento usar ... em qualquer projeto tudo demora muito mais para funcionar
   const alterarTempo = (texto: string) => {
     if (!configRascunho) return;
     const somenteNumeros = texto.replace(/[^0-9]/g, "");
+    setTempoMaximoTexto(somenteNumeros);
     const valor = somenteNumeros === "" ? 0 : Number(somenteNumeros);
     setConfigRascunho({ ...configRascunho, tempoMaximoSegundos: valor });
   };
@@ -74,10 +78,24 @@ export default function ConfiguracaoScreen() {
     );
   };
 
+  //foi IA que explanou esse useMemo e é bem conveniente 
+  const configNormalizada = useMemo(() => {
+    if (!configRascunho) return null;
+    const tempoAjustado =
+      tempoMaximoTexto === "" || configRascunho.tempoMaximoSegundos <= 0 ? 1 : configRascunho.tempoMaximoSegundos;
+    const repeticoesAjustadas =
+      repeticoesTexto === "" || configRascunho.repeticoes <= 0 ? 1 : configRascunho.repeticoes;
+    return {
+      ...configRascunho,
+      tempoMaximoSegundos: tempoAjustado,
+      repeticoes: repeticoesAjustadas,
+    };
+  }, [configRascunho, tempoMaximoTexto, repeticoesTexto]);
+
   const configMudou = useMemo(() => {
-    if (!configOriginal || !configRascunho) return false;
-    return JSON.stringify(configOriginal) !== JSON.stringify(configRascunho);
-  }, [configOriginal, configRascunho]);
+    if (!configOriginal || !configNormalizada) return false;
+    return JSON.stringify(configOriginal) !== JSON.stringify(configNormalizada);
+  }, [configOriginal, configNormalizada]);
 
   const imagensAlteradas = useMemo(() => {
     return imagensRascunho.filter((itemRascunho) => {
@@ -91,38 +109,22 @@ export default function ConfiguracaoScreen() {
   const haAlteracoes = configMudou || imagensAlteradas.length > 0;
 
   const confirmarAlteracoes = async () => {
-    if (!configRascunho || !haAlteracoes) return;
-
-    if (configRascunho.tempoMaximoSegundos <= 0) {
-      Alert.alert("Atenção", "Informe um tempo máximo maior que 0 segundo.");
-      return;
-    }
-
-    if (
-      configRascunho.modoJogo === "repeticoes" &&
-      configRascunho.repeticoes <= 0
-    ) {
-      Alert.alert("Atenção", "Informe um número de repetições válido.");
-      return;
-    }
-
+    if (!configNormalizada || !haAlteracoes) return;
     setSalvando(true);
     try {
       const promessas: Promise<unknown>[] = [];
-
       if (configMudou) {
-        const { id: _id, ...payloadConfig } = configRascunho;
+        const { id: _id, ...payloadConfig } = configNormalizada;
         promessas.push(atualizarConfigJogo(payloadConfig));
       }
-
       for (const img of imagensAlteradas) {
         promessas.push(atualizarStatus(img.id, img.habilitada));
       }
-
       await Promise.all(promessas);
-
-      setConfigOriginal(configRascunho);
-      setRepeticoesTexto(String(configRascunho.repeticoes));
+      setConfigOriginal(configNormalizada);
+      setConfigRascunho(configNormalizada);
+      setTempoMaximoTexto(String(configNormalizada.tempoMaximoSegundos));
+      setRepeticoesTexto(String(configNormalizada.repeticoes));
       setImagensOriginais(imagensRascunho);
       Alert.alert("Sucesso", "Configurações salvas no api.json!");
     } catch {
@@ -170,7 +172,7 @@ export default function ConfiguracaoScreen() {
               <TextInput
                 style={styles.input}
                 keyboardType="numeric"
-                value={String(configRascunho.tempoMaximoSegundos)}
+                value={tempoMaximoTexto}
                 onChangeText={alterarTempo}
                 placeholder="Ex.: 5"
                 placeholderTextColor="#71717A"
