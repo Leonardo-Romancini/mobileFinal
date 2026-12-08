@@ -1,6 +1,6 @@
 import { ConfigJogo } from "@/types/configJogo";
 
-const BASE_URL = "http://192.168.4.30:3000";
+const BASE_URL = "http://localhost:3000";
 const URL_API = `${BASE_URL}/configuracaoJogo`;
 
 export function useConfigJogoFetch() {

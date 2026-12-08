@@ -1,5 +1,11 @@
 import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  ImageBackground,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 export default function Index() {
   const router = useRouter();
@@ -17,41 +23,58 @@ export default function Index() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.cabecalho}>
-        <Text style={styles.titulo}>Pura-Adrenalina-E-Intensidade-Clicker</Text>
-        <Text style={styles.subtitulo}>
-          Clique na imagem dentro de 1 segundo para pontuar
-        </Text>
+    <ImageBackground
+      source={require("../../assets/images/background.png")}
+      style={styles.background}
+      imageStyle={styles.imagemFundo}
+      resizeMode="cover"
+    >
+      <View style={styles.conteudo}>
+        <View style={styles.cabecalho}>
+          <Text style={styles.titulo}>Pura-Adrenalina-E-Intensidade-Clicker</Text>
+          <Text style={styles.subtitulo}>
+            Clique na imagem dentro de 1 segundo para pontuar
+          </Text>
+        </View>
+
+        <View style={styles.acoes}>
+          <Pressable onPress={irParaJogo} style={styles.botaoPrimario}>
+            <Text style={styles.textoBotaoPrimario}>Iniciar jogo</Text>
+          </Pressable>
+
+          <Pressable onPress={irParaConfig} style={styles.botaoSecundario}>
+            <Text style={styles.textoBotaoSecundario}>Configurações</Text>
+          </Pressable>
+
+          <Pressable onPress={irParaRanking} style={styles.botaoSecundario}>
+            <Text style={styles.textoBotaoSecundario}>Ranking</Text>
+          </Pressable>
+        </View>
       </View>
-
-      <View style={styles.acoes}>
-        <Pressable onPress={irParaJogo} style={styles.botaoPrimario}>
-          <Text style={styles.textoBotaoPrimario}>Iniciar jogo</Text>
-        </Pressable>
-
-        <Pressable onPress={irParaConfig} style={styles.botaoSecundario}>
-          <Text style={styles.textoBotaoSecundario}>Configurações</Text>
-        </Pressable>
-
-        <Pressable onPress={irParaRanking} style={styles.botaoSecundario}>
-          <Text style={styles.textoBotaoSecundario}>Ranking</Text>
-        </Pressable>
-      </View>
-    </View>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  background: {
     flex: 1,
+    width: "100%",
+    height: "100%",
+  },
+  imagemFundo: {
+    width: "100%",
+    height: "100%",
+  },
+  conteudo: {
+    flex: 1,
+    width: "100%",
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
     gap: 36,
-    backgroundColor: "#F8FAFC",
   },
   cabecalho: {
+    width: "100%",
     alignItems: "center",
     gap: 8,
   },
@@ -63,7 +86,7 @@ const styles = StyleSheet.create({
   },
   subtitulo: {
     fontSize: 15,
-    color: "#475569",
+    color: "#334155",
     textAlign: "center",
   },
   acoes: {

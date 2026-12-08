@@ -1,8 +1,8 @@
 {
   "configuracaoJogo": {
     "id": "1",
-    "tempoMaximoSegundos": 2,
-    "modoJogo": "repeticoes",
+    "tempoMaximoSegundos": 1,
+    "modoJogo": "infinito",
     "repeticoes": 10
   },
   "configuracaoImagens": [
@@ -96,6 +96,34 @@
       "modoJogo": "repeticoes",
       "data": "2026-12-07T01:05:24.620Z",
       "id": "lrSFnCZVJzY"
+    },
+    {
+      "nomeJogador": "l",
+      "pontuacao": 0,
+      "modoJogo": "repeticoes",
+      "data": "2026-12-08T12:08:42.829Z",
+      "id": "4xN2x804qcI"
+    },
+    {
+      "nomeJogador": "master clicador",
+      "pontuacao": 10,
+      "modoJogo": "repeticoes",
+      "data": "2026-12-08T14:18:24.345Z",
+      "id": "gyIVF1SOtag"
+    },
+    {
+      "nomeJogador": "a",
+      "pontuacao": 0,
+      "modoJogo": "infinito",
+      "data": "2026-12-08T14:20:56.886Z",
+      "id": "QtDUmSO6LE4"
+    },
+    {
+      "nomeJogador": "a",
+      "pontuacao": 15,
+      "modoJogo": "infinito",
+      "data": "2026-12-08T14:21:34.987Z",
+      "id": "-mdDhsBSc4Q"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

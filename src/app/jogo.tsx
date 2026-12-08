@@ -7,15 +7,16 @@ import { resolverImagem } from "@/utils/imagensLocais";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    Image,
-    Modal,
-    Pressable,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  Alert,
+  Image,
+  ImageBackground,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 
 type FaseTela = "informando_nome" | "carregando" | "jogando" | "finalizando";
@@ -23,6 +24,7 @@ type EstadoRodada = "aguardando" | "visivel";
 
 const JANELA_REACAO_MS = 1000;
 const LIMITE_ERROS = 3;
+const FUNDO_TELA = require("../../assets/images/background.png");
 
 export default function JogoScreen() {
   const router = useRouter();
@@ -311,109 +313,139 @@ export default function JogoScreen() {
 
   if (fase === "informando_nome") {
     return (
-      <View style={styles.nomeContainer}>
-        <Text style={styles.tituloNome}>Quem vai jogar?</Text>
-        <Text style={styles.subtituloNome}>
-          Toque na tela em até 1 segundo sempre que uma imagem aparecer no
-          centro. Você pode errar até {LIMITE_ERROS} vezes.
-        </Text>
+      <ImageBackground
+        source={FUNDO_TELA}
+        style={styles.background}
+        imageStyle={styles.imagemFundo}
+        resizeMode="cover"
+      >
+        <View style={styles.nomeContainer}>
+          <Text style={styles.tituloNome}>Quem vai jogar?</Text>
+          <Text style={styles.subtituloNome}>
+            Toque na tela em até 1 segundo sempre que uma imagem aparecer no
+            centro. Você pode errar até {LIMITE_ERROS} vezes.
+          </Text>
 
-        <TextInput
-          style={styles.inputNome}
-          placeholder="Digite seu nome"
-          value={nomeJogador}
-          onChangeText={setNomeJogador}
-          maxLength={24}
-          autoFocus
-        />
+          <TextInput
+            style={styles.inputNome}
+            placeholder="Digite seu nome"
+            value={nomeJogador}
+            onChangeText={setNomeJogador}
+            maxLength={24}
+            autoFocus
+          />
 
-        <Pressable onPress={confirmarNomeEIniciar} style={styles.botaoConfirmar}>
-          <Text style={styles.textoBotao}>Confirmar e começar</Text>
-        </Pressable>
-      </View>
+          <Pressable onPress={confirmarNomeEIniciar} style={styles.botaoConfirmar}>
+            <Text style={styles.textoBotao}>Confirmar e começar</Text>
+          </Pressable>
+        </View>
+      </ImageBackground>
     );
   }
 
   if (fase === "carregando" || fase === "finalizando") {
     return (
-      <View style={styles.centro}>
-        <ActivityIndicator size="large" color="#2563EB" />
-        <Text style={styles.textoStatus}>
-          {fase === "carregando"
-            ? "Preparando partida..."
-            : "Salvando no ranking..."}
-        </Text>
-      </View>
+      <ImageBackground
+        source={FUNDO_TELA}
+        style={styles.background}
+        imageStyle={styles.imagemFundo}
+        resizeMode="cover"
+      >
+        <View style={styles.centro}>
+          <ActivityIndicator size="large" color="#2563EB" />
+          <Text style={styles.textoStatus}>
+            {fase === "carregando"
+              ? "Preparando partida..."
+              : "Salvando no ranking..."}
+          </Text>
+        </View>
+      </ImageBackground>
     );
   }
 
   return (
-    <View style={styles.jogoContainer}>
-      {/* HUD superior: Pausa à esquerda, Pontos à direita */}
-      <View style={styles.hud}>
-        <Pressable onPress={pausarJogo} style={styles.botaoPausa}>
-          <Text style={styles.textoPausa}>Pausar</Text>
-        </Pressable>
+    <ImageBackground
+      source={FUNDO_TELA}
+      style={styles.background}
+      imageStyle={styles.imagemFundo}
+      resizeMode="cover"
+    >
+      <View style={styles.jogoContainer}>
+        {/* HUD superior: Pausa à esquerda, Pontos à direita */}
+        <View style={styles.hud}>
+          <Pressable onPress={pausarJogo} style={styles.botaoPausa}>
+            <Text style={styles.textoPausa}>Pausar</Text>
+          </Pressable>
 
-        <View style={styles.placarDireita}>
-          <Text style={styles.textoPontos}>Pontos: {pontuacao}</Text>
-          <Text style={styles.textoErros}>
-            Erros: {erros}/{LIMITE_ERROS}
-          </Text>
-          {config?.modoJogo === "repeticoes" && (
-            <Text style={styles.textoRodada}>
-              {aparicoes}/{config.repeticoes}
+          <View style={styles.placarDireita}>
+            <Text style={styles.textoPontos}>Pontos: {pontuacao}</Text>
+            <Text style={styles.textoErros}>
+              Erros: {erros}/{LIMITE_ERROS}
             </Text>
-          )}
-        </View>
-      </View>
-
-      {/* Área clicável completa para reagir à imagem central */}
-      <Pressable onPress={aoTocarNaTela} style={styles.arenaCompleta}>
-        {estadoRodada === "visivel" && fonteImagemAtual ? (
-          <Image
-            source={fonteImagemAtual}
-            style={styles.imagemCentral}
-            resizeMode="contain"
-          />
-        ) : (
-          <Text style={styles.textoAguardando}>Fique atento...</Text>
-        )}
-      </Pressable>
-
-      {/* Modal de pausa com opção de encerrar */}
-      <Modal visible={pausado} transparent animationType="fade">
-        <View style={styles.modalFundo}>
-          <View style={styles.modalCaixa}>
-            <Text style={styles.modalTitulo}>Jogo pausado</Text>
-            <Text style={styles.modalInfo}>
-              Jogador: {nomeJogador.trim() || "Jogador"} • Pontos: {pontuacao}
-            </Text>
-
-            <Pressable onPress={retomarJogo} style={styles.botaoConfirmar}>
-              <Text style={styles.textoBotao}>Continuar</Text>
-            </Pressable>
-
-            <Pressable
-              onPress={finalizarPartida}
-              style={styles.botaoEncerrar}
-            >
-              <Text style={styles.textoBotao}>Encerrar partida</Text>
-            </Pressable>
+            {config?.modoJogo === "repeticoes" && (
+              <Text style={styles.textoRodada}>
+                {aparicoes}/{config.repeticoes}
+              </Text>
+            )}
           </View>
         </View>
-      </Modal>
-    </View>
+
+        {/* Área clicável completa para reagir à imagem central */}
+        <Pressable onPress={aoTocarNaTela} style={styles.arenaCompleta}>
+          {estadoRodada === "visivel" && fonteImagemAtual ? (
+            <Image
+              source={fonteImagemAtual}
+              style={styles.imagemCentral}
+              resizeMode="contain"
+            />
+          ) : (
+            <Text style={styles.textoAguardando}>Fique atento...</Text>
+          )}
+        </Pressable>
+
+        {/* Modal de pausa com opção de encerrar */}
+        <Modal visible={pausado} transparent animationType="fade">
+          <View style={styles.modalFundo}>
+            <View style={styles.modalCaixa}>
+              <Text style={styles.modalTitulo}>Jogo pausado</Text>
+              <Text style={styles.modalInfo}>
+                Jogador: {nomeJogador.trim() || "Jogador"} • Pontos: {pontuacao}
+              </Text>
+
+              <Pressable onPress={retomarJogo} style={styles.botaoConfirmar}>
+                <Text style={styles.textoBotao}>Continuar</Text>
+              </Pressable>
+
+              <Pressable
+                onPress={finalizarPartida}
+                style={styles.botaoEncerrar}
+              >
+                <Text style={styles.textoBotao}>Encerrar partida</Text>
+              </Pressable>
+            </View>
+          </View>
+        </Modal>
+      </View>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+    width: "100%",
+    height: "100%",
+  },
+  imagemFundo: {
+    width: "100%",
+    height: "100%",
+  },
   centro: {
     flex: 1,
+    width: "100%",
     justifyContent: "center",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "#F8FAFC",
   },
   textoStatus: {
     fontSize: 16,
@@ -421,10 +453,10 @@ const styles = StyleSheet.create({
   },
   nomeContainer: {
     flex: 1,
+    width: "100%",
     justifyContent: "center",
     padding: 24,
     gap: 14,
-    backgroundColor: "#F8FAFC",
   },
   tituloNome: {
     fontSize: 26,
@@ -459,7 +491,7 @@ const styles = StyleSheet.create({
   },
   jogoContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    width: "100%",
   },
   hud: {
     flexDirection: "row",
@@ -502,6 +534,7 @@ const styles = StyleSheet.create({
   },
   arenaCompleta: {
     flex: 1,
+    width: "100%",
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
