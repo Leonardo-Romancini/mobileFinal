@@ -32,10 +32,10 @@ export default function ConfiguracaoScreen() {
   const [salvando, setSalvando] = useState(false);
 
   const carregarTudo = async () => {
-    const [cfg, imgs] = await Promise.all([obterConfigJogo(), listarImagens()]);
-    setConfigOriginal(cfg);
-    setConfigRascunho(cfg);
-    setRepeticoesTexto(String(cfg.repeticoes));
+    const [confg, imgs] = await Promise.all([obterConfigJogo(), listarImagens()]);
+    setConfigOriginal(confg);
+    setConfigRascunho(confg);
+    setRepeticoesTexto(String(confg.repeticoes));
     setImagensOriginais(imgs);
     setImagensRascunho(imgs);
   };
@@ -281,6 +281,7 @@ export default function ConfiguracaoScreen() {
   );
 }
 
+//Sim tudo aqui foi feito com IA, eu não tenho olho pra arte e vou mencionar isso em todos
 const styles = StyleSheet.create({
   tela: {
     flex: 1,

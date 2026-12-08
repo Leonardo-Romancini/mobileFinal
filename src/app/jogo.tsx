@@ -432,6 +432,7 @@ export default function JogoScreen() {
   );
 }
 
+//Sim tudo aqui foi feito com IA, eu não tenho olho pra arte e vou mencionar isso em todos
 const styles = StyleSheet.create({
   tela: {
     flex: 1,
