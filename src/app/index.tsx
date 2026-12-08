@@ -3,6 +3,8 @@ import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 const FUNDO_INICIAL = require("../../assets/images/background.png");
 
+//tive pesadelos por causa disso
+
 export default function Index() {
   const router = useRouter();
 
